@@ -9,7 +9,7 @@ import cv2
 # saves the jpg photos to "robotics-1/part_5/photos"
 # Returns: string of the filepath destination of the photo taken
 def photo_capture() -> str:
-    camera = cv2.VideoCapture(0)
+    camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
     if not camera.isOpened():
         raise RuntimeError("ERROR: Could not open the camera")
 
