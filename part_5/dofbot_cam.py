@@ -2,9 +2,10 @@ from datetime import datetime
 import os
 import cv2
 
-# To save the photos on your device:
+# To save the photos from the dofbot to your device:
 #   cd <destination_folder>
 #   scp "<group_x>@<dofbot_IP>:~/robotics-1/part_5/photos/*.jpg" .
+#   password: <group_x>
 
 # saves the jpg photos to "robotics-1/part_5/photos"
 # Returns: string of the filepath destination of the photo taken
