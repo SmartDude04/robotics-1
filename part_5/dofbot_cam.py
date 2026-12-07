@@ -2,7 +2,8 @@ from datetime import datetime
 import cv2
 
 # To save the photos on your device:
-#   cd <destination_folder> && scp "group1@192.168.1.23:~/robotics-1/part_5/photos/*.jpg" .
+#   cd <destination_folder>
+#   scp "group1@192.168.1.23:~/robotics-1/part_5/photos/*.jpg" .
 
 def take_photo() -> str:
     camera = cv2.VideoCapture(0)

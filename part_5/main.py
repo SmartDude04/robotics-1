@@ -9,14 +9,15 @@ from part_5.dofbot_cam import take_photo
 def main() -> None:
     dofbot = Dofbot()
         
-    move_joint_angles = np.zeros(shape=(6, 2))
-    move_joint_angles[:, 0] = [2, 62, 16, 75, 90, 90]   # adapted from part_1, but not the same joint angles
-    move_joint_angles[:, 1] = [44, 37, 41, 118, 90, 90]
+    move_joint_angles = np.zeros(shape=(6, 1))
+    move_joint_angles[:, 0] = [0, 0, 80, 90, 90, 90]   # adapted from part_1, but not the same joint angles
 
-    for i in range(move_joint_angles.shape[1]):
+    for i in range(move_joint_angles.shape[0]):
         dofbot.move_joints(move_joint_angles[:, i:i + 1], 1000)
         time.sleep(0.5)
-        photo_path = take_photo()
+
+        for _ in range(11):
+            photo_path = take_photo()
         
         measured_joint_angles_column_vector = dofbot.get_joint_angles()
         rotation_matrix, translation_column_vector = forward_kinematics(measured_joint_angles_column_vector)
@@ -27,6 +28,8 @@ def main() -> None:
         
         if i != move_joint_angles.shape[1] - 1:
             input("\nPress Enter when ready to move to the next point")
+
+    dofbot.move_joints(np.full((6, 1), 90), 1000)
 
 if __name__ == "__main__":
     main()
