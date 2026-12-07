@@ -11,8 +11,8 @@ def main() -> None:
 
     num_positions = 2
     move_joint_angles = np.zeros(shape=(6, num_positions))
-    move_joint_angles[:, 0] = [90, 131, 2, 2, 90, 90]   # facing down 45 deg to table
-    move_joint_angles[:, 1] = [90, 86, 2, 2, 90, 90]   # facing straignt down 90 deg to table
+    move_joint_angles[:, 0] = [90, 135, 0, 0, 90, 90]   # facing down ~45 deg to table
+    move_joint_angles[:, 1] = [90, 90, 2, 2, 90, 90]   # facing straignt down ~90 deg to table
 
     photo_clear()
 
@@ -37,7 +37,7 @@ def main() -> None:
             input("\n> Press [Enter] for next pose")
 
     input("\n> [Enter] to reset arm")
-    dofbot.move_joints(np.full((6, 1), 90), 4000)
+    dofbot.move_joints(np.full((6, 1), 90), 2500)
 
 if __name__ == "__main__":
     main()
