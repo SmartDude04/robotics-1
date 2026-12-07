@@ -1,0 +1,18 @@
+from datetime import datetime
+import cv2
+
+def take_photo() -> str:
+    camera = cv2.VideoCapture(0)
+    if not camera.isOpened():
+        raise RuntimeError("ERROR: Could not open the camera")
+
+    success, frame = camera.read()
+    camera.release()
+    if not success:
+        raise RuntimeError("ERROR: Could not read a frame from the camera")
+
+    photo_path = f"part_5/photos/photo_{datetime.now().strftime('%d_%H%M%S_%f')}.jpg"
+    if not cv2.imwrite(photo_path, frame):
+        raise RuntimeError(f"ERROR: Could not save photo to {photo_path}")
+
+    return photo_path
