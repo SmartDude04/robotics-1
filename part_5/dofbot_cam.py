@@ -4,7 +4,7 @@ import cv2
 
 # To save the photos on your device:
 #   cd <destination_folder>
-#   scp "group1@192.168.1.23:~/robotics-1/part_5/photos/*.jpg" .
+#   scp "<group_x>@<dofbot_IP>:~/robotics-1/part_5/photos/*.jpg" .
 
 # saves the jpg photos to "robotics-1/part_5/photos"
 # Returns: string of the filepath destination of the photo taken
