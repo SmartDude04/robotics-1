@@ -6,6 +6,8 @@ import cv2
 #   cd <destination_folder>
 #   scp "group1@192.168.1.23:~/robotics-1/part_5/photos/*.jpg" .
 
+# saves the jpg photos to "robotics-1/part_5/photos"
+# Returns: string of the filepath destination of the photo taken
 def photo_capture() -> str:
     camera = cv2.VideoCapture(0)
     if not camera.isOpened():
@@ -22,6 +24,7 @@ def photo_capture() -> str:
 
     return photo_path
 
+# deletes all jpg photos in "robotics-1/part_5/photos"
 def photo_clear() -> None:
     for file_name in os.listdir("part_5/photos"):
         if file_name.endswith(".jpg"):
