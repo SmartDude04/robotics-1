@@ -1,6 +1,7 @@
 import base64
 import io
 import os
+from typing import Literal
 
 import cv2.typing
 import numpy as np
@@ -55,3 +56,28 @@ class ArmClient:
         opencv_image = cv2.cvtColor(np.array(image.convert("RGB")), cv2.COLOR_RGB2BGR)
         
         return opencv_image
+    
+    def close_gripper(self) -> Literal["contact_detected", "fully_closed", "timeout"]:
+        response = requests.post(
+            f"{self.url}/close_gripper",
+            timeout=30,
+            params={
+                "closed_angle": 170
+            }
+        )
+
+        response.raise_for_status()
+        response_data = response.json()
+
+        return response_data["status"]
+    
+    def open_gripper(self) -> np.ndarray:
+        response = requests.get(
+            f"{self.url}/open_gripper",
+            timeout=30
+        )
+
+        response.raise_for_status()
+        response_data = response.json()
+
+        return np.atleast_2d(response_data["current_joint_angles"]).T
