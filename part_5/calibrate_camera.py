@@ -3,13 +3,13 @@ import cv2.typing
 import numpy as np
 
 
-def calibrate_camera(images: list[cv2.typing.MatLike], checkerboard_size: tuple[int, int]) -> tuple[cv2.typing.MatLike, cv2.typing.MatLike]:
+def calibrate_camera(images: list[cv2.typing.MatLike], checkerboard_size: tuple[int, int]) -> tuple[float, cv2.typing.MatLike, cv2.typing.MatLike]:
     """
     From a set of images with a checkerboard, returns the intrinsic camera matrix and distortion coefficients
     
     :param images: List of images to calibrate from
     :param checkerboard_size: Size of the vertices in the calibration checkerboard
-    :return: A tuple containing the intrinsic camera matrix and distortion coefficients, in that order
+    :return: A tuple containing the residuals, intrinsic camera matrix, and distortion coefficients, in that order
     """
     
     if len(images) < 1:
@@ -49,4 +49,4 @@ def calibrate_camera(images: list[cv2.typing.MatLike], checkerboard_size: tuple[
     
     ret, mtx, dist, rvecs, tvecs = cv2.calibrateCamera(objpoints, imgpoints, gray.shape[::-1], None, None)
 
-    return mtx, dist
+    return ret, mtx, dist
