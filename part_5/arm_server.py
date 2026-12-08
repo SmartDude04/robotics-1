@@ -87,7 +87,7 @@ def get_joint_angles(request: Request) -> JointAnglesResponse:
         raise HTTPException(status_code=500, detail="Failed to read joint angles.") from exc
 
 @app.post("/close_gripper", response_model=CloseGripperResponse)
-def close_gripper(request: Request, closed_angle: float) -> CloseGripperResponse:
+def close_gripper(request: Request, closed_angle: float | int) -> CloseGripperResponse:
     import time
 
     if not np.isfinite(closed_angle) or not 0 <= closed_angle <= 180:
