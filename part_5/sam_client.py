@@ -22,7 +22,7 @@ class SegmentedObject:
 class Sam:
     def __init__(self):
         load_dotenv()
-        self.url = f"{os.getenv("SERVER_URL")}/segment"
+        self.url = f"{os.getenv("SAM_SERVER_URL")}/segment"
         
         
     def segment_image(self, image: cv2.typing.MatLike, prompt: str):
