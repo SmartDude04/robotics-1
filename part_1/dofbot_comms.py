@@ -1,8 +1,13 @@
 import time
-from math import isnan
+from datetime import datetime
+from typing import Any
 
-from Arm_Lib import Arm_Device
+import cv2
 import numpy as np
+from Arm_Lib import Arm_Device
+from cv2 import Mat
+from numpy import dtype, floating, integer, ndarray
+
 
 class Dofbot:
     def __init__(self):
@@ -34,3 +39,15 @@ class Dofbot:
     def move_joints(self, joints_array, duration_milliseconds):
         self.arm.Arm_serial_servo_write6(joints_array[0, 0], joints_array[1, 0], joints_array[2, 0], joints_array[3, 0], joints_array[4, 0], joints_array[5, 0], duration_milliseconds)
         time.sleep(float(duration_milliseconds) / 1000)
+
+    def photo_capture(self) -> cv2.typing.MatLike:
+        camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
+        if not camera.isOpened():
+            raise RuntimeError("ERROR: Could not open the camera")
+    
+        success, frame = camera.read()
+        camera.release()
+        if not success:
+            raise RuntimeError("ERROR: Could not read a frame from the camera")
+    
+        return frame
