@@ -2,6 +2,7 @@ import base64
 import logging
 import threading
 from contextlib import asynccontextmanager
+from typing import Literal
 
 import cv2
 import numpy as np
@@ -21,6 +22,8 @@ class MoveJointsRequest(BaseModel):
 class JointAnglesResponse(BaseModel):
     current_joint_angles: list[float | int]
 
+class CloseGripperResponse(BaseModel):
+    status: Literal["contact_detected", "fully_closed", "timeout"]
 
 class ImageResponse(BaseModel):
     image_base64: str
@@ -82,6 +85,63 @@ def get_joint_angles(request: Request) -> JointAnglesResponse:
     except Exception as exc:
         logger.exception("Failed to read joint angles")
         raise HTTPException(status_code=500, detail="Failed to read joint angles.") from exc
+
+@app.post("/close_gripper", response_model=CloseGripperResponse)
+def close_gripper(request: Request, closed_angle: float) -> CloseGripperResponse:
+    import time
+
+    if not np.isfinite(closed_angle) or not 0 <= closed_angle <= 180:
+        raise HTTPException(status_code=422, detail="closed_angle must be a finite angle between 0 and 180 degrees.")
+
+    step_degrees = 3.0
+    position_tolerance = 1.0
+    movement_tolerance = 0.5
+    max_stalled_steps = 3
+    max_steps = 65
+    timeout_seconds = 15.0
+    duration_milliseconds = 150
+
+    try:
+        with request.app.state.hardware_lock:
+            dofbot = request.app.state.dofbot
+            deadline = time.monotonic() + timeout_seconds
+            current_angle = read_joint_angles(dofbot)[5]
+            stalled_steps = 0
+
+            for _ in range(max_steps):
+                error = closed_angle - current_angle
+                if abs(error) <= position_tolerance:
+                    return CloseGripperResponse(status="fully_closed")
+
+                if time.monotonic() >= deadline:
+                    return CloseGripperResponse(status="timeout")
+
+                target_angle = current_angle + float(np.clip(error, -step_degrees, step_degrees))
+                dofbot.move_joint(5, target_angle, duration_milliseconds)
+                new_angle = read_joint_angles(dofbot)[5]
+
+                remaining_error = abs(closed_angle - new_angle)
+                if remaining_error <= position_tolerance:
+                    return CloseGripperResponse(status="fully_closed")
+
+                if time.monotonic() >= deadline:
+                    return CloseGripperResponse(status="timeout")
+
+                progress = abs(error) - remaining_error
+                if progress < movement_tolerance:
+                    stalled_steps += 1
+                else:
+                    stalled_steps = 0
+
+                current_angle = new_angle
+                if stalled_steps >= max_stalled_steps:
+                    return CloseGripperResponse(status="contact_detected")
+
+            return CloseGripperResponse(status="timeout")
+
+    except Exception as exc:
+        logger.exception("Failed to close gripper")
+        raise HTTPException(status_code=500,detail="Gripper command or feedback failed; the gripper may have moved.") from exc
 
 
 @app.get("/capture_image", response_model=ImageResponse)
