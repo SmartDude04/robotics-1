@@ -5,8 +5,6 @@ import numpy as np
 
 from part_1.dofbot_comms import Dofbot
 from part_1.forward_kinematics import forward_kinematics
-from part_5.dofbot_cam import photo_capture, photo_clear
-
 
 def main() -> None:
     dofbot = Dofbot()
@@ -15,8 +13,6 @@ def main() -> None:
     move_joint_angles = np.zeros(shape=(6, num_positions))
     move_joint_angles[:, 0] = [90, 135, 0, 0, 90, 90]   # facing down ~45 deg to table
     move_joint_angles[:, 1] = [90, 90, 2, 2, 90, 90]   # facing straignt down ~90 deg to table
-
-    photo_clear()
 
     for i in range(num_positions):
         dofbot.move_joints(move_joint_angles[:, i:i + 1], 1000)
