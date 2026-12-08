@@ -74,7 +74,7 @@ def set_joint_angles(payload: MoveJointsRequest, request: Request) -> JointAngle
         logger.exception("Failed to move joints or read joint feedback")
         raise HTTPException(status_code=500, detail="Joint command or feedback failed; the robot may have moved.") from exc
 
-@app.get("/set_joint_angles", response_model=JointAnglesResponse)
+@app.get("/open_gripper", response_model=JointAnglesResponse)
 def open_gripper(request: Request) -> JointAnglesResponse:
     try:
         with request.app.state.hardware_lock:
