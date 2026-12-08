@@ -74,6 +74,21 @@ def set_joint_angles(payload: MoveJointsRequest, request: Request) -> JointAngle
         logger.exception("Failed to move joints or read joint feedback")
         raise HTTPException(status_code=500, detail="Joint command or feedback failed; the robot may have moved.") from exc
 
+@app.get("/set_joint_angles", response_model=JointAnglesResponse)
+def open_gripper(request: Request) -> JointAnglesResponse:
+    try:
+        with request.app.state.hardware_lock:
+            dofbot = request.app.state.dofbot
+            dofbot.move_joint(5, 90, 1000)
+
+            current_angles = read_joint_angles(dofbot)
+
+        return JointAnglesResponse(current_joint_angles=current_angles)
+
+    except Exception as exc:
+        logger.exception("Failed to move joints or read joint feedback")
+        raise HTTPException(status_code=500, detail="Joint command or feedback failed; the robot may have moved.") from exc
+
 
 @app.get("/get_joint_angles", response_model=JointAnglesResponse)
 def get_joint_angles(request: Request) -> JointAnglesResponse:
