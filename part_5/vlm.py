@@ -22,6 +22,6 @@ class Vlm:
             self.messages.append(message)
         elif type(message) is list[Message]:
             self.messages.extend(message)
-        res = self.client.chat(model="gemma4:latest", messages=self.messages, think=True, format="json")
+        res = self.client.chat(model="qwen4:35b-a3b-q4_K_M", messages=self.messages, think=True, format="json")
 
         return res.message
