@@ -12,6 +12,7 @@ from numpy import dtype, floating, integer, ndarray
 class Dofbot:
     def __init__(self):
         self.arm = Arm_Device()
+        self.camera = None
         time.sleep(0.25)
         
     def get_joint_angles(self):
@@ -42,12 +43,14 @@ class Dofbot:
 
     def photo_capture(self) -> cv2.typing.MatLike:
         camera = cv2.VideoCapture(0, cv2.CAP_V4L2)
-        if not camera.isOpened():
-            raise RuntimeError("ERROR: Could not open the camera")
-    
-        success, frame = camera.read()
-        camera.release()
-        if not success:
-            raise RuntimeError("ERROR: Could not read a frame from the camera")
-    
-        return frame
+        try:
+            if not camera.isOpened():
+                raise RuntimeError("ERROR: Could not open the camera")
+
+            success, frame = camera.read()
+            if not success or frame is None:
+                raise RuntimeError("ERROR: Could not read a frame from the camera")
+
+            return frame
+        finally:
+            camera.release()
