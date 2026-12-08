@@ -1,8 +1,10 @@
+import base64
 import os
-from typing import overload
 
-from ollama import Message, Client
+import cv2.typing
 from dotenv import load_dotenv
+from ollama import Message, Client, Image
+
 
 class Vlm:
     def __init__(self):
