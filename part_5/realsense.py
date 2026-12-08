@@ -10,7 +10,7 @@ class Realsense:
         self.config = rs.config()
 
         self.config.enable_stream(rs.stream.depth, 640, 480, rs.format.z16, 30)
-        self.config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
+        self.config.enable_stream(rs.stream.color, 1920, 1080, rs.format.bgr8, 30)
 
         # Start streaming
         profile = self.pipeline.start(self.config)
@@ -64,7 +64,7 @@ class Realsense:
         :return: The depth to the desired point, in meters
         """
         
-        return float(depth_image[y_pos][x_pos]) * self.depth_scale
+        return float(depth_image[int(float(y_pos) * 480.0 / 1080.0)][int(float(x_pos) * 640.0 / 1920.0)]) * self.depth_scale
         
     def __del__(self):
         self.pipeline.stop()

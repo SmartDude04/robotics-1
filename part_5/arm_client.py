@@ -15,7 +15,7 @@ class ArmClient:
         self.url = f"{os.getenv("ARM_SERVER_URL")}"
 
 
-    def get_joint_angles(self) -> list[float | int]:
+    def get_joint_angles(self) -> np.ndarray:
         response = requests.get(
             f"{self.url}/get_joint_angles",
             timeout=30
@@ -24,9 +24,9 @@ class ArmClient:
         response.raise_for_status()
         response_data = response.json()
 
-        return response_data["current_joint_angles"]
+        return np.atleast_2d(response_data["current_joint_angles"]).T
     
-    def set_joint_angles(self, joint_angles: list[float | int], duration_milliseconds: int) -> list[float | int]:
+    def set_joint_angles(self, joint_angles: list[float | int], duration_milliseconds: int) -> np.ndarray:
         response = requests.post(
             f"{self.url}/set_joint_angles",
             json={
@@ -39,7 +39,7 @@ class ArmClient:
         response.raise_for_status()
         response_data = response.json()
 
-        return response_data["current_joint_angles"]
+        return np.atleast_2d(response_data["current_joint_angles"]).T
     
     def capture_image(self) -> cv2.typing.MatLike:
         response = requests.get(
