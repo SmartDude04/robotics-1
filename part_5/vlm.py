@@ -25,3 +25,14 @@ class Vlm:
         res = self.client.chat(model="qwen4:35b-a3b-q4_K_M", messages=self.messages, think=True, format="json")
 
         return res.message
+
+def construct_message(prompt: str, image: cv2.typing.MatLike | None = None, role: str = "user") -> Message:
+    if image is not None:
+        success, encoded_image = cv2.imencode(".png", image)
+        if not success:
+            raise ValueError("Failed to encode image to construct message")
+        
+        return Message(role=role, content=prompt, images=[Image(value=base64.b64encode(encoded_image).decode("utf-8"))])
+    else:
+        return Message(role=role, content=prompt)
+        
