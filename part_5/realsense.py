@@ -14,7 +14,13 @@ class Realsense:
         self.config.enable_stream(rs.stream.color, 640, 480, rs.format.bgr8, 30)
 
         # Start streaming
-        self.pipeline.start(self.config)
+        profile = self.pipeline.start(self.config)
+
+        # Get the depth scale to convert integer values to meters
+        self.depth_scale = profile.get_device().first_depth_sensor().get_depth_scale()
+        
+        # Start an alignment engine that will be able to align the depth to the color (RGB) image
+        self.align = rs.align(rs.stream.color)
     
     def get_images(self) -> tuple[cv2.typing.MatLike, cv2.typing.MatLike]:
         """
@@ -24,6 +30,11 @@ class Realsense:
         """
 
         frames = self.pipeline.wait_for_frames()
+        
+        # Ensure the depth image is aligned to the RGB image
+        # This allows a segmentation centroid to be used to find the depth at that point
+        frames = self.align.process(frames)
+        
         depth_frame = frames.get_depth_frame()
         color_frame = frames.get_color_frame()
         if not depth_frame or not color_frame:
@@ -44,6 +55,17 @@ class Realsense:
             color_image = cv2.resize(color_image, dsize=(depth_colormap_dim[1], depth_colormap_dim[0]), interpolation=cv2.INTER_AREA)
         
         return color_image, depth_image
+    
+    def depth_at_point(self, depth_image: cv2.typing.MatLike, x_pos: int, y_pos: int) -> float | int:
+        """
+        Gets the depth in meters at a point in a depth image
+        :param depth_image: Image to use for depth calculation
+        :param x_pos: X pixel of the point you wish to use for depth calculation
+        :param y_pos: Y pixel of the point you wish to use for depth calculation
+        :return: The depth to the desired point, in meters
+        """
+        
+        return float(depth_image[y_pos][x_pos]) * self.depth_scale
         
     def __del__(self):
         self.pipeline.stop()
