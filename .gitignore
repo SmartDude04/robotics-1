@@ -2,3 +2,4 @@
 .venv/
 notes.txt
 part_5/photos/*.jpg
+part_5/.env
