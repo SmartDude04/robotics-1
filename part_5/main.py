@@ -1,42 +1,34 @@
+import glob
+import os
 import time
 
 import cv2
 import numpy as np
 
-from part_1.dofbot_comms import Dofbot
-from part_1.forward_kinematics import forward_kinematics
+from part_5.calibrate_camera import calibrate_camera
+from part_5.realsense import Realsense
+from part_5.sam_client import Sam
+from part_5.vlm import construct_message
+from vlm import Vlm
 
-def main() -> None:
-    dofbot = Dofbot()
+calibrate_camera([cv2.imread(filename) for filename in glob.glob("part_5/realsense_calibration_images/*.jpg")], (9, 6))
+exit(0)
+vlm = Vlm()
+realsense = Realsense()
+time.sleep(1)
+sam = Sam()
 
-    num_positions = 2
-    move_joint_angles = np.zeros(shape=(6, num_positions))
-    move_joint_angles[:, 0] = [90, 135, 0, 0, 90, 90]   # facing down ~45 deg to table
-    move_joint_angles[:, 1] = [90, 90, 2, 2, 90, 90]   # facing straignt down ~90 deg to table
+rgb, depth = realsense.get_images()
+cv2.namedWindow("RealSense", cv2.WINDOW_AUTOSIZE)
+cv2.imshow("RealSense", rgb)
+cv2.waitKey(1)
+res = sam.segment_image(rgb, "Box")
 
-    for i in range(num_positions):
-        dofbot.move_joints(move_joint_angles[:, i:i + 1], 1000)
-        time.sleep(0.15)
-        image = dofbot.photo_capture()
-        cv2.imwrite(f"test{i}.png", image)
-
-        measured_joint_angles_column_vector = dofbot.get_joint_angles()
-        if np.isnan(measured_joint_angles_column_vector[:5]).any():
-            # if any measured joints are NaN 
-            print(f"{i}: ERROR: NaN on joint angles: {measured_joint_angles_column_vector.T}")
-        else:
-            # if all measured joints are successful
-            rotation_matrix, translation_column_vector = forward_kinematics(measured_joint_angles_column_vector)
-
-            print(f"{i}: Rotation Matrix, Translation Column Vector:")
-            print(rotation_matrix.as_euler("xyz"))
-            print(translation_column_vector)
-
-        if i != num_positions - 1:
-            input("\n> Press [Enter] for next pose")
-
-    input("\n> [Enter] to reset arm")
-    dofbot.move_joints(np.full((6, 1), 90), 2500)
-
-if __name__ == "__main__":
-    main()
+for obj in res:
+    cv2.imshow('RealSense', np.hstack((rgb, cv2.applyColorMap(cv2.convertScaleAbs(depth, alpha=0.03), cv2.COLORMAP_JET), cv2.applyColorMap(cv2.convertScaleAbs(obj.mask_image, alpha=0.03), cv2.COLORMAP_JET))))
+    cv2.waitKey(1)
+    print(obj)
+    print(f"Depth: {realsense.depth_at_point(depth, int(obj.centroid[0]), int(obj.centroid[1]))}")
+    print(vlm.chat(construct_message("What is on the top of the block?", image=rgb)))
+    
+    
