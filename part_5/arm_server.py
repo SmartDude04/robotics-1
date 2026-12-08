@@ -109,25 +109,23 @@ def close_gripper(request: Request, closed_angle: float) -> CloseGripperResponse
             stalled_steps = 0
 
             for _ in range(max_steps):
-                error = closed_angle - current_angle
-                if abs(error) <= position_tolerance:
+                if current_angle >= closed_angle - position_tolerance:
                     return CloseGripperResponse(status="fully_closed")
 
                 if time.monotonic() >= deadline:
                     return CloseGripperResponse(status="timeout")
 
-                target_angle = current_angle + float(np.clip(error, -step_degrees, step_degrees))
+                target_angle = min(current_angle + step_degrees, closed_angle)
                 dofbot.move_joint(5, target_angle, duration_milliseconds)
                 new_angle = read_joint_angles(dofbot)[5]
 
-                remaining_error = abs(closed_angle - new_angle)
-                if remaining_error <= position_tolerance:
+                if new_angle >= closed_angle - position_tolerance:
                     return CloseGripperResponse(status="fully_closed")
 
                 if time.monotonic() >= deadline:
                     return CloseGripperResponse(status="timeout")
 
-                progress = abs(error) - remaining_error
+                progress = new_angle - current_angle
                 if progress < movement_tolerance:
                     stalled_steps += 1
                 else:
