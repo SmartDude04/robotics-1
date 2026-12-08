@@ -1,4 +1,6 @@
-import time 
+import time
+
+import cv2
 import numpy as np
 
 from part_1.dofbot_comms import Dofbot
@@ -19,7 +21,8 @@ def main() -> None:
     for i in range(num_positions):
         dofbot.move_joints(move_joint_angles[:, i:i + 1], 1000)
         time.sleep(0.15)
-        photo_path = photo_capture()
+        image = dofbot.photo_capture()
+        cv2.imwrite(f"test{i}.png", image)
 
         measured_joint_angles_column_vector = dofbot.get_joint_angles()
         if np.isnan(measured_joint_angles_column_vector[:5]).any():
