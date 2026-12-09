@@ -1,5 +1,3 @@
-import cv2
-
 from part_5.arm_client import ArmClient
 from part_5.calibration_data import *
 from part_5.realsense import Realsense
