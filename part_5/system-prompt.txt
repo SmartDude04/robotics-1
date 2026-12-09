@@ -93,4 +93,148 @@ JSON Response:
         }
     ]
 }
+```
 
+5. get_realsense_transform_at_point(x_pixel, y_pixel)
+
+Description: Given an x- and y-pixel value for a point in an RGB image from (and only from!) the RealSense camera, this function returns the coordinates of that point in the base frame of the robot arm, in meters. This is the frame where forward and inverse kinematics takes place.
+
+JSON Example:
+```
+{
+    "get_realsense_transform_at_point": {
+        "x_pixel": 0,
+        "y_pixel": 0
+    }
+}
+```
+JSON Response:
+```
+{
+    "get_realsense_transform_at_point": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    }
+}
+
+6. forward_kinematics()
+
+Description: Returns the current position of the robot gripper in the base frame, in meters. 
+
+JSON Example:
+```
+{
+    "forward_kinematics": true
+}
+```
+JSON Response:
+```
+{
+    "forward_kinematics": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    }
+}
+```
+
+
+7. plan_inverse_kinematics(gripper_pitch_degrees, desired_translation)
+
+Description: While this function does not execute an inverse kinematics plan, it will plan it out. Because the arm is only 5-DoF, it is a good idea to plan each IK request before executing it in case the desired position cannot be properly reached. This function takes in both a desired gripper position, in meters, from the base frame, but it also takes in a gripper pitch amount, in degrees. With a 0 degree pitch, the gripper will be flat, parallel to the table. With a 90 degree pitch, the gripper will be pitched down at the table. For picking up objects, a pitch amount near 45 degrees is recommended.
+
+JSON Example:
+```
+{
+    "plan_inverse_kinematics": {
+        "gripper_pitch_degrees": 0,
+        "desired_translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}
+```
+JSON Response:
+```
+{
+    "plan_inverse_kinematics": {
+        "ik_solution_translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}
+```
+
+
+8. execute_inverse_kinematics(gripper_pitch_degrees, desired_translation)
+
+Description: This function works similarly to plan_inverse_kinematics(), but it executes the desired translation on the arm. Make sure to plan out any actions on the arm before executing. At the end, the actual position of the gripper after executing the IK translation will be returned
+
+JSON Example:
+```
+{
+    "execute_inverse_kinematics": {
+        "gripper_pitch_degrees": 0,
+        "desired_translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}
+```
+JSON Response:
+```
+{
+    "execute_inverse_kinematics": {
+        "gripper_translation": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        }
+    }
+}
+```
+
+9. close_gripper()
+
+Description: This function will close the gripper end effector around objects, stopping when it feels tension. A literal describing the end result of the function will be returned.
+
+JSON Example:
+```
+{
+    "close_gripper": true
+}
+```
+JSON Response:
+- The string LITERAL will be replaced with one of the following:
+    - "contact_detected" if the gripper feels it has stopped moving before fully closing, indicating the gripper has likely grasped an object
+    - "fully_closed" if the gripper feels it has fully closed without grasping an object
+    - "timeout" the gripper failed to feel contact or fully close in the allotted time
+```
+{
+    "close_gripper": "LITERAL"
+}
+```
+
+10. open_gripper()
+
+Description: This function opens the gripper fully.
+
+JSON Example:
+```
+{
+    "open_gripper": "true"
+}
+```
+JSON Response:
+```
+{
+    "open_gripper": "success"
+}
+```
