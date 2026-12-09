@@ -50,6 +50,7 @@ def inverse_kinematics(current_joint_angles_column_vector, desired_pose, desired
         
         # Now add that to the current joint angle list and repeat
         iterative_joint_angles += (step_amount * (180.0 / np.pi) * desired_joint_angular_rates)
+        np.clip(iterative_joint_angles, 0.0, 180.0, out=iterative_joint_angles)
         
         # Update the error vectors
         current_rotation, current_pose = forward_kinematics(iterative_joint_angles)
