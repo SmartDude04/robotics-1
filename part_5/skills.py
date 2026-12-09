@@ -21,7 +21,7 @@ def get_realsense_rgb() -> cv2.typing.MatLike:
     return realsense.get_images()[0]
 
 def get_realsense_depth() -> cv2.typing.MatLike:
-    return realsense.get_images()[1]
+    return cv2.applyColorMap(cv2.convertScaleAbs(realsense.get_images()[1], alpha=0.03), cv2.COLORMAP_JET)
 
 def get_realsense_transform_at_point(depth_image: cv2.typing.MatLike, x_pixel: int, y_pixel: int) -> np.ndarray:
     return realsense.transform_at_point(depth_image, x_pixel, y_pixel)
