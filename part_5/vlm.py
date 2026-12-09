@@ -25,7 +25,7 @@ class Vlm:
         elif type(message) is list[Message]:
             self.messages.extend(message)
         res = self.client.chat(model="qwen4:35b-a3b-q4_K_M", messages=self.messages, think=True, format="json")
-
+        self.messages.append(res.message)
         return res.message
     
 def construct_image(image: cv2.typing.MatLike) -> Image:
@@ -35,7 +35,7 @@ def construct_image(image: cv2.typing.MatLike) -> Image:
     
     return Image(value=base64.b64encode(encoded_image).decode("utf-8"))
 
-def construct_message(prompt: str, image: cv2.typing.MatLike | None = None, role: str = "user") -> Message:
+def construct_message(prompt: str, image: cv2.typing.MatLike | None = None, role: str = "tool") -> Message:
     if image is not None:    
         return Message(role=role, content=prompt, images=[construct_image(image)])
     else:
