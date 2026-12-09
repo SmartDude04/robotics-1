@@ -2,7 +2,7 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 position_weight = 1.0
-rotation_weight = 0.01
+rotation_weight = 0.05
 
 def position_error(current_position, desired_position):
     """
