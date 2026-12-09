@@ -50,7 +50,7 @@ def execute_inverse_kinematics(gripper_pitch_degrees: int, desired_translation: 
     _ = arm_client.set_joint_angles(joint_angles[:, 0].tolist(), 5000)
     
     # Let the arm rest
-    time.sleep(1000)
+    time.sleep(1)
     
     return forward_kinematics_()
 
