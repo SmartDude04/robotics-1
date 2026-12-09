@@ -228,7 +228,7 @@ JSON Response:
 
 9. close_gripper()
 
-Description: This function will close the gripper end effector around objects, stopping when it feels tension. A literal describing the end result of the function will be returned.
+Description: This function will close the gripper end effector around objects, stopping when it feels tension. A literal describing the end result of the function will be returned. Please remember: the gripper does not open unless open_gripper() is called. It will *not* open when the arm is moved. Do not forget to open it!
 
 JSON Example:
 ```
@@ -249,7 +249,7 @@ JSON Response:
 
 10. open_gripper()
 
-Description: This function opens the gripper fully.
+Description: This function opens the gripper fully. This is the only way to open the gripper, and the gripper does not open under any other skill.
 
 JSON Example:
 ```
