@@ -2,6 +2,9 @@ import cv2
 import numpy as np
 import pyrealsense2 as rs
 
+from part_5.calibration_data import realsense_intrinsic_matrix, realsense_distortion_matrix, \
+    latest_realsense_to_base_link
+
 
 class Realsense:
     def __init__(self):
@@ -64,7 +67,20 @@ class Realsense:
         :return: The depth to the desired point, in meters
         """
         
-        return float(depth_image[int(float(y_pos) * 480.0 / 1080.0)][int(float(x_pos) * 640.0 / 1920.0)]) * self.depth_scale
+        if depth_image.ndim != 2 or not (0 <= x_pos < depth_image.shape[1] and 0 <= y_pos < depth_image.shape[0]):
+            raise ValueError("Point must be inside the aligned depth image")
+        return float(depth_image[y_pos, x_pos]) * self.depth_scale
+
+    def transform_at_point(self, depth_image: cv2.typing.MatLike, x_pos: int, y_pos: int) -> np.ndarray:
+        depth = self.depth_at_point(depth_image, x_pos, y_pos)
+        if not np.isfinite(depth) or depth <= 0:
+            raise ValueError("Point has no valid depth")
+
+        pixel = np.array([[[x_pos, y_pos]]], dtype=np.float64)
+        normalized = cv2.undistortPoints(pixel, np.asarray(realsense_intrinsic_matrix, dtype=np.float64), np.asarray(realsense_distortion_matrix, dtype=np.float64))[0, 0]
+        transform = np.eye(4, dtype=np.float64)
+        transform[:3, 3] = [normalized[0] * depth, normalized[1] * depth, depth]
+        return latest_realsense_to_base_link @ transform
         
     def __del__(self):
         self.pipeline.stop()

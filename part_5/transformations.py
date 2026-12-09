@@ -9,16 +9,9 @@ parameters = cv2.aruco.DetectorParameters()
 parameters.cornerRefinementMethod = cv2.aruco.CORNER_REFINE_SUBPIX
 detector = cv2.aruco.ArucoDetector(dictionary, parameters)
 
-latest_realsense_to_base_link = np.array(
-    [[ 0.45983732, -0.88798477, -0.00571799, 0.13383444],
-     [-0.80889571, -0.41620742, -0.41528196, 0.28460127],
-     [ 0.36638418,  0.1955874,  -0.90967478, 0.46723946],
-     [ 0.,          0.,          0.,          1.        ]]
-)
-
-onboard_to_joint_4 = np.array([[1, 0, 0, -0.06],
-                               [0, 1, 0, 0],
-                               [0, 0, 1, -0.05],
+onboard_to_joint_4 = np.array([[0, 0, -1, -0.05],
+                               [-1, 0, 0, 0],
+                               [0, 1, 0, -0.05],
                                [0, 0, 0, 1]])
 
 def detect(image: cv2.typing.MatLike) -> dict[int, np.ndarray]:
