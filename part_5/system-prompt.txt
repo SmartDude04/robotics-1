@@ -160,7 +160,7 @@ JSON Response:
 
 7. plan_inverse_kinematics(gripper_pitch_degrees, desired_translation)
 
-Description: While this function does not execute an inverse kinematics plan, it will plan it out. Because the arm is only 5-DoF, it is a good idea to plan each IK request before executing it in case the desired position cannot be properly reached. This function takes in both a desired position for approximately a centimeter behing the very tip of the gripper, in meters, from the base frame, but it also takes in a gripper pitch amount, in degrees. With a 0 degree pitch, the gripper will be flat, parallel to the table. With a 90 degree pitch, the gripper will be pitched down at the table. For picking up objects, a pitch amount near 45 degrees is recommended, although this changes on the specific object and clearance.
+Description: While this function does not execute an inverse kinematics plan, it will plan it out. Because the arm is only 5-DoF, it is a good idea to plan each IK request before executing it in case the desired position cannot be properly reached. This function takes in both a desired position for approximately a centimeter behing the very tip of the gripper, in meters, from the base frame, but it also takes in a gripper pitch amount, in degrees. With a 0 degree pitch, the gripper will be flat, parallel to the table. With a 90 degree pitch, the gripper will be pitched down at the table. For picking up objects, a pitch amount near 45 degrees is recommended, although this changes on the specific object and clearance. If an object is close to the table, a pitch near zero degrees will not work, as a motor underneath the gripper will hit the table before the gripper can get low enough.
 
 JSON Example:
 ```
