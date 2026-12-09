@@ -47,7 +47,7 @@ def read_joint_angles(dofbot: Dofbot) -> list[float]:
     angles = np.asarray(dofbot.get_joint_angles(), dtype=float)
 
     if angles.shape != (6, 1) or not np.isfinite(angles).all():
-        raise RuntimeError("Robot returned invalid joint-angle feedback")
+        raise RuntimeError(f"Robot returned invalid joint-angle feedback: {angles}")
 
     return angles[:, 0].tolist()
 
