@@ -8,7 +8,6 @@ from scipy.spatial.transform import Rotation
 from part_1.forward_kinematics import forward_kinematics
 from part_2.inverse_kinematics import inverse_kinematics
 from part_5.arm_client import ArmClient
-from part_5.calibration_data import latest_realsense_to_base_link
 from part_5.realsense import Realsense
 
 arm_client = ArmClient()
@@ -30,17 +29,19 @@ def get_realsense_transform_at_point(depth_image: cv2.typing.MatLike, x_pixel: i
 def forward_kinematics_() -> tuple[Rotation, np.ndarray]:
     return forward_kinematics(arm_client.get_joint_angles())
 
-def plan_inverse_kinematics(desired_rotation: Rotation, desired_translation: np.ndarray) -> tuple[Rotation, np.ndarray]:
+def plan_inverse_kinematics(gripper_pitch_degrees: int, desired_translation: np.ndarray) -> tuple[Rotation, np.ndarray]:
+    desired_rotation = Rotation.from_euler("x", -gripper_pitch_degrees, degrees=True) * Rotation.from_euler("xyz", [90, 0, -90], degrees=True)
     current_joint_angles = arm_client.get_joint_angles()
-    joint_angles = inverse_kinematics(current_joint_angles, desired_rotation, desired_translation)
+    joint_angles = inverse_kinematics(current_joint_angles, desired_translation, desired_rotation)
     
     return forward_kinematics(joint_angles)
 
-def execute_inverse_kinematics(desired_rotation: Rotation, desired_translation: np.ndarray) -> tuple[Rotation, np.ndarray]:
+def execute_inverse_kinematics(gripper_pitch_degrees: int, desired_translation: np.ndarray) -> tuple[Rotation, np.ndarray]:
+    desired_rotation = Rotation.from_euler("x", -gripper_pitch_degrees, degrees=True) * Rotation.from_euler("xyz", [90, 0, -90], degrees=True)
     current_joint_angles = arm_client.get_joint_angles()
     joint_angles = inverse_kinematics(current_joint_angles, desired_rotation, desired_translation)
 
-    _ = arm_client.set_joint_angles(joint_angles, 1000)
+    _ = arm_client.set_joint_angles(joint_angles[:, 0].tolist(), 5000)
     
     # Let the arm rest
     time.sleep(1000)
