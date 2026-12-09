@@ -45,7 +45,7 @@ def plan_inverse_kinematics(gripper_pitch_degrees: int, desired_translation: np.
 def execute_inverse_kinematics(gripper_pitch_degrees: int, desired_translation: np.ndarray) -> np.ndarray:
     desired_rotation = Rotation.from_euler("x", -gripper_pitch_degrees, degrees=True) * Rotation.from_euler("xyz", [90, 0, -90], degrees=True)
     current_joint_angles = arm_client.get_joint_angles()
-    joint_angles = inverse_kinematics(current_joint_angles, desired_rotation, desired_translation)
+    joint_angles = inverse_kinematics(current_joint_angles, desired_translation, desired_rotation)
 
     _ = arm_client.set_joint_angles(joint_angles[:, 0].tolist(), 5000)
     
