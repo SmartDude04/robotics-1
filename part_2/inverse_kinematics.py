@@ -11,7 +11,7 @@ inverse_damping = 0.01
 
 max_iterations = 100
 
-def inverse_kinematics(current_joint_angles_column_vector, desired_pose, desired_rotation):
+def inverse_kinematics(current_joint_angles_column_vector, desired_pose, desired_rotation) -> np.ndarray:
     """
     Returns the joint angles needed to reach the desired pose and rotation
     :param current_joint_angles_column_vector: 5x1 vector of the current joint angles in degrees
