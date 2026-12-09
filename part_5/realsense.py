@@ -80,7 +80,7 @@ class Realsense:
         normalized = cv2.undistortPoints(pixel, np.asarray(realsense_intrinsic_matrix, dtype=np.float64), np.asarray(realsense_distortion_matrix, dtype=np.float64))[0, 0]
         transform = np.eye(4, dtype=np.float64)
         transform[:3, 3] = [normalized[0] * depth, normalized[1] * depth, depth]
-        return latest_realsense_to_base_link @ transform
+        return (latest_realsense_to_base_link @ transform)[:3, 3:4]
         
     def __del__(self):
         self.pipeline.stop()
