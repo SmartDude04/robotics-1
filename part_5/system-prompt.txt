@@ -114,7 +114,7 @@ JSON Response:
 
 5. get_realsense_transform_at_point(x_pixel, y_pixel)
 
-Description: Given an x- and y-pixel value for a point in an RGB image from (and only from!) the RealSense camera, this function returns the coordinates of that point in the base frame of the robot arm, in meters. Pixel values are the ones returned from segment(), and will be converted into the depth frame automatically by this skill. You do not need to perform any conversion yourself. This is the frame where forward and inverse kinematics takes place.
+Description: Given integer x- and y-pixel values for a point in an RGB image from (and only from!) the RealSense camera, this function returns the coordinates of that point in the base frame of the robot arm, in meters. Pixel values are the ones returned from segment(), and will be converted into the depth frame automatically by this skill. You do not need to perform any conversion yourself. This is the frame where forward and inverse kinematics takes place.
 
 JSON Example:
 ```
