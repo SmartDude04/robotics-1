@@ -1,9 +1,9 @@
 import numpy as np
+from scipy.optimize import lsq_linear
 
 from part_1.forward_kinematics import forward_kinematics
 from part_2.errors import position_error, rotation_error, cost, position_weight, rotation_weight
 from part_2.jacobian import jacobian
-from part_2.move_angles_to_bounds import move_angles_to_bounds
 
 epsilon = 0.000001
 step_amount = 0.2
@@ -45,11 +45,26 @@ def inverse_kinematics(current_joint_angles_column_vector, desired_pose, desired
         desired_spatial_velocity = np.zeros(shape=(6,1))
         desired_spatial_velocity[0:3,0:1] = current_rotation_error_vector
         desired_spatial_velocity[3:6,0:1] = current_position_error_vector
-        
-        desired_joint_angular_rates = jacobian_inverse @ desired_spatial_velocity
-        
-        # Now add that to the current joint angle list and repeat
-        iterative_joint_angles += (step_amount * (180.0 / np.pi) * desired_joint_angular_rates)
+
+        # The Jacobian uses radians, so convert them to degrees for bounded calculations
+        update_scale = step_amount * (180.0 / np.pi)
+        angles = iterative_joint_angles[:, 0]
+
+        # Bound the angular rates so the resulting angles stay in [0, 180]
+        lower_rates = (0.0 - angles) / update_scale
+        upper_rates = (180.0 - angles) / update_scale
+
+        # Solve min ||J @ rates - velocity||^2 + damping^2 * ||rates||^2 subject to the joint limits
+        augmented_jacobian = np.vstack((jacobian_matrix, inverse_damping * np.eye(5)))
+        augmented_velocity = np.concatenate((desired_spatial_velocity[:, 0], np.zeros(5)))
+
+        result = lsq_linear(augmented_jacobian, augmented_velocity, bounds=(lower_rates, upper_rates), tol=1e-10)
+        if not result.success:
+            raise RuntimeError(f"Bounded IK step failed: {result.message}")
+
+        iterative_joint_angles += update_scale * result.x[:, None]
+
+        # The solver already enforces the limits, so this shouldn't really be necessary
         np.clip(iterative_joint_angles, 0.0, 180.0, out=iterative_joint_angles)
         
         # Update the error vectors
@@ -60,4 +75,4 @@ def inverse_kinematics(current_joint_angles_column_vector, desired_pose, desired
         
         i += 1
         
-    return move_angles_to_bounds(iterative_joint_angles)
+    return iterative_joint_angles
